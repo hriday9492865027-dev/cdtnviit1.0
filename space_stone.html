@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Stone | S.H.I.E.L.D Database</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        hud: { cyan: '#00f3ff', dark: '#0a1a1f', alert: '#ff0033' },
+                    },
+                    fontFamily: {
+                        hud: ['Orbitron', 'monospace'],
+                        dossier: ['Special Elite', 'monospace'],
+                        hero: ['Cinzel', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Special+Elite&family=Cinzel:wght@900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #000000;
+            color: white;
+            cursor: url('cursor.png'), auto;
+        }
+
+        a,
+        button {
+            cursor: url('cursor.png'), pointer;
+        }
+    </style>
+</head>
+
+<body class="selection:bg-blue-500 selection:text-black min-h-screen flex flex-col">
+
+    <!-- Navigation -->
+    <nav class="p-6 fixed w-full z-50">
+        <a href="index.html"
+            class="inline-flex items-center gap-2 text-blue-400 font-hud text-sm hover:text-white transition-colors border border-blue-900/50 px-4 py-2 bg-black/50 backdrop-blur">
+            <i class="fas fa-arrow-left"></i> RETURN TO MAIN DATABASE
+        </a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex flex-col items-center justify-center relative overflow-hidden py-20">
+
+        <!-- Background Glow -->
+        <div
+            class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-blue-900/20 via-black to-black pointer-events-none">
+        </div>
+
+        <!-- Content -->
+        <div class="z-10 flex flex-col items-center text-center px-4 animate-fade-in-up">
+            <img src="space_stone_logo.png" alt="Space Stone"
+                class="w-64 h-64 object-contain drop-shadow-[0_0_50px_rgba(0,100,255,0.6)] animate-pulse">
+
+            <h1
+                class="font-head text-6xl md:text-8xl text-transparent bg-clip-text bg-gradient-to-b from-blue-200 to-blue-800 mt-8 mb-2 tracking-tighter filter drop-shadow-[0_0_10px_rgba(0,140,255,0.8)]">
+                SPACE STONE</h1>
+
+            <div
+                class="flex items-center gap-4 text-blue-400 font-hud tracking-[0.5em] text-sm md:text-base border-t border-b border-blue-900 py-2 mt-4">
+                <span>AI & DS</span>
+                <i class="fas fa-cube text-xs"></i>
+                <span>TESSERACT</span>
+            </div>
+
+            <p class="font-dossier text-gray-400 max-w-2xl mt-12 leading-loose text-lg">
+                "The Tesseract bridges the infinite."<br>
+                Just as the Space Stone connects every point in the universe, <strong>AI & Data Science</strong>
+                connects vast constellations of data. We traverse the dimensions of information, finding patterns in the
+                chaos to bridge the gap between raw numbers and infinite possibilities.
+            </p>
+        </div>
+
+        <!-- Roster -->
+        <div class="mt-20 z-10 w-full max-w-4xl px-6">
+            <h3 class="font-head text-2xl text-blue-500 mb-8 text-center border-b border-blue-900/30 pb-4">CLASSIFIED
+                AGENTS (AI & DS DIVISION)</h3>
+            <div id="roster-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- JS Populated -->
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="text-center py-8 font-dossier text-xs text-gray-600 border-t border-blue-900/20">
+        S.H.I.E.L.D. SECURE SERVER NODE // SPACE-01
+    </footer>
+
+    <script>
+        // Initialize Function
+        function loadAgents() {
+            const STONE_NAME = "AI&DS"; // Matches "Division" column value
+            const container = document.getElementById('roster-list');
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbyiFF-VkCoj9Q2Jrc7k-MwvvxXl9Yq1Pmsk14khmqBYBfxy0u3am2EFtIIRh252tR-6bA/exec';
+
+            // Show Loading State
+            container.innerHTML = `<div class="col-span-full text-center p-8 animate-pulse text-blue-400">CONNECTING TO S.H.I.E.L.D. SATELLITE...</div>`;
+
+            fetch(scriptURL)
+                .then(response => response.json())
+                .then(data => {
+                    // Filter for this stone
+                    // IMPORTANT: Adjust property names based on final JSON structure from Google Sheet
+                    // We expect keys like 'Agent Name' or 'Name', and 'Division' or 'Branch'
+                    const agents = data.filter(row => {
+                        const division = row['Division'] || row['Branch'] || row['Department'] || '';
+                        return division === STONE_NAME;
+                    });
+
+                    renderAgents(agents, container);
+                })
+                .catch(error => {
+                    console.error('Error!', error);
+                    container.innerHTML = `<div class="col-span-full text-center p-8 text-red-500">CONNECTION FAILURE. SECURE LINE COMPROMISED.</div>`;
+                });
+        }
+
+        function renderAgents(agents, container) {
+            container.innerHTML = '';
+            if (agents.length === 0) {
+                container.innerHTML = `
+                <div class="col-span-full text-center p-8 border border-dashed border-blue-900/30 rounded-lg">
+                    <i class="fas fa-user-slash text-4xl text-blue-900/50 mb-4"></i>
+                    <p class="font-hud text-blue-900/50">NO AGENTS REGISTERED IN THIS SECTOR</p>
+                </div>`;
+            } else {
+                agents.forEach(agent => {
+                    // Fallback for name keys
+                    const name = agent['Agent Name'] || agent['Name'] || agent['Full Name'] || 'Unknown Agent';
+
+                    const div = document.createElement('div');
+                    div.className = 'group relative overflow-hidden bg-blue-900/10 border border-blue-500/30 p-4 transition-all hover:bg-blue-900/30 hover:border-blue-400';
+                    div.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-blue-500/20 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user-astronaut text-blue-400"></i>
+                        </div>
+                        <span class="font-dossier text-blue-100 text-lg truncate">${name}</span>
+                    </div>
+                    <div class="absolute inset-0 border-l-4 border-blue-500 translate-x-[-100%] group-hover:translate-x-0 transition-transform"></div>
+                `;
+                    container.appendChild(div);
+                });
+            }
+        }
+
+        // Initialize on load
+        window.onload = loadAgents;
+    </script>
+</body>
+
+</html>

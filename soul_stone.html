@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soul Stone | S.H.I.E.L.D Database</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        hud: { cyan: '#00f3ff', dark: '#0a1a1f', alert: '#ff0033' },
+                    },
+                    fontFamily: {
+                        hud: ['Orbitron', 'monospace'],
+                        dossier: ['Special Elite', 'monospace'],
+                        hero: ['Cinzel', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Special+Elite&family=Cinzel:wght@900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #000000;
+            color: white;
+            cursor: url('cursor.png'), auto;
+        }
+
+        a,
+        button {
+            cursor: url('cursor.png'), pointer;
+        }
+    </style>
+</head>
+
+<body class="selection:bg-orange-500 selection:text-black min-h-screen flex flex-col">
+
+    <nav class="p-6 fixed w-full z-50">
+        <a href="index.html"
+            class="inline-flex items-center gap-2 text-orange-400 font-hud text-sm hover:text-white transition-colors border border-orange-900/50 px-4 py-2 bg-black/50 backdrop-blur">
+            <i class="fas fa-arrow-left"></i> RETURN TO MAIN DATABASE
+        </a>
+    </nav>
+
+    <main class="flex-grow flex flex-col items-center justify-center relative overflow-hidden py-20">
+
+        <div
+            class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-orange-900/20 via-black to-black pointer-events-none">
+        </div>
+
+        <div class="z-10 flex flex-col items-center text-center px-4 animate-fade-in-up">
+            <img src="soul_stone_logo.png" alt="Soul Stone"
+                class="w-64 h-64 object-contain drop-shadow-[0_0_50px_rgba(255,102,0,0.6)] animate-pulse">
+
+            <h1
+                class="font-head text-6xl md:text-8xl text-transparent bg-clip-text bg-gradient-to-b from-orange-200 to-orange-800 mt-8 mb-2 tracking-tighter filter drop-shadow-[0_0_10px_rgba(255,102,0,0.8)]">
+                SOUL STONE</h1>
+
+            <div
+                class="flex items-center gap-4 text-orange-400 font-hud tracking-[0.5em] text-sm md:text-base border-t border-b border-orange-900 py-2 mt-4">
+                <span>CSE - DS</span>
+                <i class="fas fa-skull text-xs"></i>
+                <span>VORMIR</span>
+            </div>
+
+            <p class="font-dossier text-gray-400 max-w-2xl mt-12 leading-loose text-lg">
+                "A soul for a soul."<br>
+                The Soul Stone demands a sacrifice to reveal truth. <strong>Data Science</strong> requires the deep
+                analysis of information to find the hidden 'soul' within the dataset. We look beyond the surface,
+                sacrificing bias and assumption to uncover the ultimate truths governing our digital universe.
+            </p>
+        </div>
+
+        <div class="mt-20 z-10 w-full max-w-4xl px-6">
+            <h3 class="font-head text-2xl text-orange-500 mb-8 text-center border-b border-orange-900/30 pb-4">
+                CLASSIFIED AGENTS (CSE-DS DIVISION)</h3>
+            <div id="roster-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- JS Populated -->
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="text-center py-8 font-dossier text-xs text-gray-600 border-t border-orange-900/20">
+        S.H.I.E.L.D. SECURE SERVER NODE // SOUL-06
+    </footer>
+
+    <script>
+        // Initialize Function
+        function loadAgents() {
+            const STONE_NAME = "CSE-DS"; // Matches "Division" column value
+            const container = document.getElementById('roster-list');
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbyiFF-VkCoj9Q2Jrc7k-MwvvxXl9Yq1Pmsk14khmqBYBfxy0u3am2EFtIIRh252tR-6bA/exec';
+
+            // Show Loading State
+            container.innerHTML = `<div class="col-span-full text-center p-8 animate-pulse text-orange-400">CONNECTING TO S.H.I.E.L.D. SATELLITE...</div>`;
+
+            fetch(scriptURL)
+                .then(response => response.json())
+                .then(data => {
+                    const agents = data.filter(row => {
+                        const division = row['Division'] || row['Branch'] || row['Department'] || '';
+                        return division === STONE_NAME;
+                    });
+                    renderAgents(agents, container);
+                })
+                .catch(error => {
+                    console.error('Error!', error);
+                    container.innerHTML = `<div class="col-span-full text-center p-8 text-red-500">CONNECTION FAILURE. SECURE LINE COMPROMISED.</div>`;
+                });
+        }
+
+        function renderAgents(agents, container) {
+            container.innerHTML = '';
+            if (agents.length === 0) {
+                container.innerHTML = `
+                <div class="col-span-full text-center p-8 border border-dashed border-orange-900/30 rounded-lg">
+                    <i class="fas fa-ghost text-4xl text-orange-900/50 mb-4"></i>
+                    <p class="font-hud text-orange-900/50">NO AGENTS REGISTERED IN THIS SECTOR</p>
+                </div>`;
+            } else {
+                agents.forEach(agent => {
+                    const name = agent['Agent Name'] || agent['Name'] || agent['Full Name'] || 'Unknown Agent';
+                    const div = document.createElement('div');
+                    div.className = 'group relative overflow-hidden bg-orange-900/10 border border-orange-500/30 p-4 transition-all hover:bg-orange-900/30 hover:border-orange-400';
+                    div.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-orange-500/20 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user-circle text-orange-400"></i>
+                        </div>
+                        <span class="font-dossier text-orange-100 text-lg truncate">${name}</span>
+                    </div>
+                    <div class="absolute inset-0 border-l-4 border-orange-500 translate-x-[-100%] group-hover:translate-x-0 transition-transform"></div>
+                `;
+                    container.appendChild(div);
+                });
+            }
+        }
+        window.onload = loadAgents;
+    </script>
+</body>
+
+</html>
